@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="japanese-minimal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>迷因自动化分析流水线 | Claude Code · 社会情绪量化</title>
+<link rel="stylesheet" href="../.claude/skills/html-ppt-skill-main/assets/fonts.css">
+<link rel="stylesheet" href="../.claude/skills/html-ppt-skill-main/assets/base.css">
+<link rel="stylesheet" id="theme-link" href="../.claude/skills/html-ppt-skill-main/assets/themes/japanese-minimal.css">
+<link rel="stylesheet" href="../.claude/skills/html-ppt-skill-main/assets/animations/animations.css">
+<style>
+/* ── 和风档案 · 全局微调 ── */
+.slide{ padding:80px 112px }
+.tl{position:relative;margin-top:40px}
+.tl::before{content:"";position:absolute;left:0;right:0;top:48px;height:1px;background:var(--border)}
+.tl .row{display:grid;grid-template-columns:repeat(5,1fr);gap:22px;align-items:start}
+.tl .item{position:relative;padding-top:80px;text-align:center}
+.tl .dot{position:absolute;top:36px;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:var(--accent);border:4px solid var(--bg)}
+.tl .year{font-size:13px;color:var(--text-3);letter-spacing:.12em;position:absolute;top:0;left:0;right:0;font-weight:600}
+.tl h4{font-size:17px;font-weight:500}
+.tl p{font-size:13px;color:var(--text-2)}
+
+/* flow pipeline */
+.flow{display:flex;align-items:center;gap:12px;margin-top:32px;max-width:100%;overflow-x:auto;padding:8px 0}
+.flow .node{flex:1;min-width:100px;background:var(--surface);border:1px solid var(--border);padding:20px 16px;text-align:center}
+.flow .node .ic{font-size:28px;margin-bottom:4px}
+.flow .node h4{font-size:14px;font-weight:500;margin:4px 0 2px}
+.flow .node p{font-size:11px;color:var(--text-3);margin:0;line-height:1.5}
+.flow .arr{color:var(--text-3);font-size:20px;flex-shrink:0}
+.flow .node.hl{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
+
+/* steps — 四层分类 */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:24px}
+.step{position:relative;padding:22px 24px 20px;border:1px solid var(--border);background:var(--surface)}
+.step .num{position:absolute;top:-20px;left:20px;width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
+.step h4{margin:16px 0 6px;font-size:15px;font-weight:500}
+.step p{font-size:12px;color:var(--text-2);line-height:1.7}
+.step .tag{display:inline-block;margin-top:8px;font-size:11px;padding:2px 10px;background:var(--surface-2);color:var(--text-3)}
+
+/* pros-cons */
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:30px}
+.pc .card h3{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:500}
+.pc .card h3 .b{display:inline-flex;width:32px;height:32px;align-items:center;justify-content:center;font-size:18px;border:1px solid}
+.pc .pro h3 .b{border-color:var(--accent);color:var(--accent)}
+.pc .con h3 .b{border-color:var(--text-3);color:var(--text-3)}
+.pc ul{padding-left:20px;line-height:1.9;color:var(--text-2);font-size:14px}
+.pc .pro{border-top:2px solid var(--accent)}
+.pc .con{border-top:1px solid var(--border)}
+
+/* 标签行 */
+.pill-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
+.pill{display:inline-block;padding:4px 14px;font-size:12px;letter-spacing:.04em;border:1px solid var(--border);color:var(--text-2);background:var(--surface)}
+.pill-accent{border-color:var(--accent);color:var(--accent)}
+
+/* 引用框 */
+.insight-box{border-left:2px solid var(--accent);padding:16px 24px;margin:24px 0;background:var(--bg-soft);font-size:15px;line-height:1.7;color:var(--text-2)}
+
+/* 定位谱系条 */
+.spectrum{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.spectrum span{font-size:12px;padding:3px 12px;border:1px solid var(--border);background:var(--surface);letter-spacing:.02em}
+
+/* 小型divider装饰线 */
+.divider{height:1px;background:var(--border);margin:32px 0 24px;width:100%}
+.divider-accent{background:var(--accent);height:2px;width:48px;margin:24px 0}
+
+/* 三栏grid */
+.grid.g3.g-narrow{gap:16px}
+.grid.g3.g-narrow .card{padding:28px 24px}
+.grid.g3.g-narrow .card h4{font-size:16px;font-weight:500}
+.grid.g3.g-narrow .card p{font-size:13px;color:var(--text-2);line-height:1.7}
+</style>
+</head>
+<body>
+<div class="deck"
+     data-themes="japanese-minimal,minimal-white,editorial-serif,arctic-cool"
+     data-theme-base="../.claude/skills/html-ppt-skill-main/assets/themes/">
+
+  <!-- ═══════════════ 1 · COVER ═══════════════ -->
+  <section class="slide is-active" data-title="封面">
+    <div class="deck-header">
+      <span class="eyebrow">本土议题 Meme 自动化流水线</span>
+      <span class="eyebrow">2026 · 时序情绪量化</span>
+    </div>
+    <div class="anim-stagger-list" style="margin-top:60px">
+      <p class="kicker">基于 Claude Code · 研究提案</p>
+      <h1 class="h1 anim-fade-up" data-anim="fade-up" style="font-size:64px;line-height:1.2;max-width:840px">
+        本土社会议题 Meme<br>
+        <span style="color:var(--accent)">自动化分析流水线</span>
+      </h1>
+      <p class="lede" style="margin-top:24px;max-width:620px;font-size:18px">
+        高速迭代迷因 · 分类数据库构建 · 阶段性社会情绪量化研究
+      </p>
+      <div class="divider-accent"></div>
+      <div class="pill-row">
+        <span class="pill pill-accent">⏱️ 时序打标</span>
+        <span class="pill">📌 议题分类</span>
+        <span class="pill">💬 情绪识别</span>
+        <span class="pill">🖼️ 模板归档</span>
+      </div>
+    </div>
+    <div class="deck-footer">
+      <span class="dim2">非生成 · 只归档真实原生 Meme</span>
+      <span class="slide-number" data-current="1" data-total="12"></span>
+    </div>
+    <div class="notes">
+      大家好，今天汇报的主题是：基于 Claude Code 搭建本土社会议题 Meme 的自动化分析流水线。核心目标是用 AI 批量处理能力，把散落的网络迷因变成结构化的时序文化数据库，进而反向解读不同阶段的大众社会情绪。
+    </div>
+  </section>
+
+  <!-- ═══════════════ 2 · 一、我的议题 ═══════════════ -->
+  <section class="slide" data-title="我的议题">
+    <p class="kicker">Section · 01</p>
+    <h2 class="h2" style="font-size:48px">一、我的议题</h2>
+    <p class="lede" style="font-size:17px;max-width:780px">
+      借助 Claude Code 搭建本土社会议题 Meme 自动化分析流水线：批量采集网友原生迷因，搭建标准化分层 Meme 文化数据库，依托海量样本解读对应阶段的大众社会情绪。
+    </p>
+    <div class="insight-box">
+      ⏳ 网络 Meme 极短生命周期：新梗每日爆发、旧梗快速过时。传统人工调研滞后严重，来不及留存样本，也无法系统梳理集体情绪与时代风向。
+    </div>
+    <p style="color:var(--text-2);font-size:15px">
+      主流 AI 工具仅聚焦一键生成 Meme，产出脱离圈层语境，无法用于青年舆论与时代情绪的长效研究。
+    </p>
+    <div class="divider"></div>
+    <div class="grid g2 mt-l" style="align-items:start;gap:32px">
+      <div class="card anim-fade-left" data-anim="fade-left">
+        <h3 style="font-size:18px;font-weight:500">🎯 精准采集 · 规避违规 · 过滤娱乐梗</h3>
+        <p class="dim" style="font-size:14px;line-height:1.7">
+          人工筛选采集中文原生议题类 Meme 文案，规避爬虫违规风险，精准过滤无价值娱乐梗。通过 AI 流水线批量归档，搭建多层分类、可动态更新的本土迷因文化数据库，解决样本流失、杂乱无章的痛点。
+        </p>
+      </div>
+      <div class="card anim-fade-right" data-anim="fade-right">
+        <h3 style="font-size:18px;font-weight:500">📈 时序量化 · 反向解读社会情绪</h3>
+        <p class="dim" style="font-size:14px;line-height:1.7">
+          基于分类后的时序化样本做量化分析，通过不同时间段流行的 Meme，反向解读对应阶段大众普遍的社会情绪与诉求，记录网络视角下的时代发展切面。
+        </p>
+      </div>
+    </div>
+    <div class="notes">
+      网络迷因的生命周期非常短，传统调研方法根本跟不上它的迭代速度。这个项目的核心思路是不生成 Meme，而是用 AI 来批量分类和归档真实存在的原生 Meme，把它们变成可量化、可回溯的研究素材。
+    </div>
+  </section>
+
+  <!-- ═══════════════ 3 · 谱系站位 ═══════════════ -->
+  <section class="slide tc center" data-title="Section 02">
+    <div style="max-width:700px;margin:0 auto">
+      <p class="kicker anim-fade-down" data-anim="fade-down">Section · 02</p>
+      <h1 class="h1 anim-rise-in" data-anim="rise-in" style="font-size:80px">谱系站位</h1>
+      <div class="divider-accent" style="margin:24px auto"></div>
+      <p class="lede" style="margin:0 auto;font-size:17px">
+        直接来源 · 间接养分 · 反对参考 · 专属定位
+      </p>
+    </div>
+    <div class="notes">
+      这一节讲我的研究谱系：站在哪些已有的成果之上，吸取什么，拒绝什么，以及我自己的独特定位在哪里。
+    </div>
+  </section>
+
+  <!-- ═══════════════ 4 · 三源定位 ═══════════════ -->
+  <section class="slide" data-title="三源定位">
+    <p class="kicker">Foundations · 根基</p>
+    <h2 class="h2">直接来源 · 间接养分 · 专属定位</h2>
+    <div class="grid g3 g-narrow mt-l anim-stagger-list" data-anim-target>
+      <div class="card">
+        <div style="font-size:36px;margin-bottom:8px">📐</div>
+        <h4>直接来源</h4>
+        <p>Claude Code Agent 批量文本处理框架 + 学术研究支撑：LLM 自动化迷因标注流水线论文、中文本土梗数据集 CHIME、时序迷因项目 MemePeril。文献验证了大模型批量处理文本可搭建多层标准化标签分类体系。</p>
+      </div>
+      <div class="card">
+        <div style="font-size:36px;margin-bottom:8px">🌱</div>
+        <h4>间接养分</h4>
+        <p><b>人文层面</b>——《The Hidden Life of Memes》生命周期项目、国内媒介社科论文，论证 Meme 是短期社会情绪的可视化载体。<br><br>
+           <b>工具层面</b>——动态文本归档、多标签数据集分类工具，启发搭建可持续更新、多层级归类的轻量化数据库流程。</p>
+      </div>
+      <div class="card" style="border-color:var(--accent)">
+        <div style="font-size:36px;margin-bottom:8px">✦</div>
+        <h4 style="color:var(--accent)">我的专属定位</h4>
+        <p>现有项目多以英文外网迷因为主，缺少完整闭环的轻量化本地工作流。本项目<strong>不生成 Meme，只人工采集、AI 批量分类归档真实原生迷因</strong>。搭建多层时序化本土 Meme 文化数据库，把 Meme 作为观测窗口，还原不同阶段大众社会情绪。</p>
+      </div>
+    </div>
+    <div class="spectrum">
+      <span>🧬 AI 数据处理谱系</span>
+      <span>📊 社科时序分析</span>
+      <span>❌ 非 AIGC 内容生成</span>
+    </div>
+    <div class="notes">
+      我的定位很清晰：不做 AIGC 内容生成，所有数据来源是人工筛选的真实议题 Meme，AI 只用于清洗、打标、归档和情绪识别。用 Claude Code 替代传统调研中跟不上迭代速度的人工环节。
+    </div>
+  </section>
+
+  <!-- ═══════════════ 5 · 反对参考 ═══════════════ -->
+  <section class="slide" data-title="反对参考">
+    <p class="kicker">Beyond · 边界</p>
+    <h2 class="h2">反对参考 · 什么不做</h2>
+    <div class="pc">
+      <div class="card pro anim-fade-up" data-anim="fade-up">
+        <h3><span class="b">✓</span> 做什么</h3>
+        <ul>
+          <li>人工采集真实原生议题 Meme 文案</li>
+          <li>AI 批量四层分类打标归档</li>
+          <li>时序化数据库 + 分时段情绪分析</li>
+          <li>持续追踪迷因迭代演变的轨迹</li>
+        </ul>
+      </div>
+      <div class="card con anim-fade-up" data-anim="fade-up">
+        <h3><span class="b">✗</span> 不做什么</h3>
+        <ul>
+          <li>不用 AI 生成全新 Meme</li>
+          <li>不参考通用表情包生成工具</li>
+          <li>不造对话式一键造梗模型</li>
+          <li>不脱离原生语境创作僵硬内容</li>
+        </ul>
+      </div>
+    </div>
+    <div class="insight-box" style="margin-top:20px">
+      🚫 <strong>核心原因：</strong>以全新创作 Meme 为目标，脱离原生语境，AI 生成梗僵硬违和；无视高速迭代规律，只能产出静态过时内容，无法搭建真实样本数据库，与记录真实时代情绪的目标完全相悖。
+    </div>
+    <div class="notes">
+      我特意划了一条边界：不做生成。市面上太多 AI 工具在"造梗"，但我要做的是"存档"。因为只有真实的、在用户之间自然传播的 Meme，才能反映真实的社会情绪。
+    </div>
+  </section>
+
+  <!-- ═══════════════ 6 · 三、我打算做啥 ═══════════════ -->
+  <section class="slide tc center" data-title="Section 03">
+    <div style="max-width:700px;margin:0 auto">
+      <p class="kicker anim-fade-down" data-anim="fade-down">Section · 03</p>
+      <h1 class="h1 anim-rise-in" data-anim="rise-in" style="font-size:80px">我打算做啥</h1>
+      <div class="divider-accent" style="margin:24px auto"></div>
+      <p class="lede" style="margin:0 auto;font-size:17px">
+        完整工作流 · 四层核心分类逻辑
+      </p>
+    </div>
+    <div class="notes">
+      接下来讲具体怎么做。两条主线：一条是端到端的工作流，一条是核心的四层分类体系。
+    </div>
+  </section>
+
+  <!-- ═══════════════ 7 · 完整工作流 ═══════════════ -->
+  <section class="slide" data-title="完整工作流">
+    <p class="kicker">Pipeline · 自动化流水线</p>
+    <h2 class="h2">完整工作流</h2>
+    <div class="flow anim-stagger-list" data-anim-target>
+      <div class="node"><div class="ic">👤</div><h4>人工采集</h4><p>分时段筛选原生议题 Meme</p></div>
+      <div class="arr">→</div>
+      <div class="node hl"><div class="ic">🤖</div><h4>Claude Code</h4><p>四层自动分类打标</p></div>
+      <div class="arr">→</div>
+      <div class="node"><div class="ic">🗂️</div><h4>自动归档</h4><p>区分新旧迭代梗</p></div>
+      <div class="arr">→</div>
+      <div class="node"><div class="ic">📊</div><h4>批量统计</h4><p>各时段样本占比</p></div>
+      <div class="arr">→</div>
+      <div class="node"><div class="ic">📋</div><h4>输出报告</h4><p>数据库 + 情绪分析</p></div>
+    </div>
+    <div class="insight-box" style="font-family:inherit;font-size:14px;background:var(--bg-soft);margin-top:28px">
+      <strong>🔄 完整闭环：</strong>人工分时段筛选采集原生议题 Meme 文本 → 批量导入 Claude 执行四层自动分类打标（时序 / 议题 / 情绪 / 模板）→ 数据库自动区分新旧迭代梗并归档 → 按时段批量统计各类样本占比 → 汇总对应周期大众社会情绪特征 → 输出分层 Meme 文化数据库 + 阶段性时代情绪分析报告
+    </div>
+    <div class="notes">
+      整个流水线有五个环节：从人工采集开始，到 Claude Code 做四层分类打标，自动归档区分新旧梗，然后按时段批量统计，最后输出数据库和情绪分析报告。这是一个完整的闭环。
+    </div>
+  </section>
+
+  <!-- ═══════════════ 8 · 四层核心分类 ═══════════════ -->
+  <section class="slide" data-title="四层分类">
+    <p class="kicker">Taxonomy · 分类体系</p>
+    <h2 class="h2">四层核心分类逻辑</h2>
+    <p class="dim" style="font-size:15px;margin-bottom:20px">每条梗绑定四层标签，归入对应类目：</p>
+    <div class="steps anim-stagger-list" data-anim-target>
+      <div class="step"><div class="num">1</div><h4>⏱️ 时序时间标签</h4><p>记录流行周期与时间窗口，对照时代情绪变化，区分短期爆发与长尾流传。</p><span class="tag">流行周期</span></div>
+      <div class="step"><div class="num">2</div><h4>📌 社会议题</h4><p>心理 / 反诈 / 环保 / 国风 / 校园 …… 按议题领域分类，追踪各话题圈层的迷因演化。</p><span class="tag">领域归类</span></div>
+      <div class="step"><div class="num">3</div><h4>💬 情绪倾向</h4><p>共情解压 / 温和反思 / 正向乐观 / 自嘲焦虑 / 趣味科普 …… 五大情绪维度。</p><span class="tag">情感维度</span></div>
+      <div class="step"><div class="num">4</div><h4>🖼️ 模板形式</h4><p>影视截图 / 动物表情 / 图文对比 / 纯文字…… 按传播载体与视觉模板归类。</p><span class="tag">传播载体</span></div>
+    </div>
+    <p class="dim" style="font-size:13px;margin-top:20px;color:var(--text-3)">
+      ✦ 时序标签区分流行周期，对照时代情绪变化 · 情绪倾向涵盖共情、反思、乐观、自嘲、科普等维度
+    </p>
+    <div class="notes">
+      四层分类是核心。每一条 Meme 入库的时候都要绑定四个维度的标签：什么时候流行的、属于什么社会议题、表达了什么情绪、用了什么模板形式。这样后续做量化分析的时候，可以按任意维度切片。
+    </div>
+  </section>
+
+  <!-- ═══════════════ 9 · 四、问题与卡点 ═══════════════ -->
+  <section class="slide tc center" data-title="Section 04">
+    <div style="max-width:700px;margin:0 auto">
+      <p class="kicker anim-fade-down" data-anim="fade-down">Section · 04</p>
+      <h1 class="h1 anim-rise-in" data-anim="rise-in" style="font-size:80px">问题与卡点</h1>
+      <div class="divider-accent" style="margin:24px auto"></div>
+      <p class="lede" style="margin:0 auto;font-size:17px">
+        技术卡点 · 研究天然卡点 · 情绪评判卡点
+      </p>
+    </div>
+    <div class="notes">
+      任何研究都有它的难点。我的项目面临三个层面的卡点：技术层面、研究层面、还有情绪评判层面。
+    </div>
+  </section>
+
+  <!-- ═══════════════ 10 · 三大卡点 ═══════════════ -->
+  <section class="slide" data-title="三大卡点">
+    <p class="kicker">Challenges · 挑战</p>
+    <h2 class="h2">三个层面的卡点</h2>
+    <div class="grid g3 g-narrow mt-l anim-stagger-list" data-anim-target>
+      <div class="card">
+        <div style="font-size:32px;margin-bottom:8px">⚙️</div>
+        <h4>技术卡点</h4>
+        <p>网络 Meme 更迭速度极快，模板每日翻新，新生网络语义持续变动。固定分类规则容易失效，脚本需持续适配全新梗语境，多层标签匹配调试难度较高。</p>
+      </div>
+      <div class="card">
+        <div style="font-size:32px;margin-bottom:8px">📚</div>
+        <h4>研究天然卡点</h4>
+        <p>Meme 生命周期极短，瞬时爆红又瞬时消亡，传统静态调研完全跟不上更新节奏。大量短期承载大众情绪的迷因极易流失，难以完整留存用于时代心态研究。</p>
+      </div>
+      <div class="card">
+        <div style="font-size:32px;margin-bottom:8px">🎭</div>
+        <h4>情绪评判卡点</h4>
+        <p>部分 Meme 存在讽刺、含蓄双关语义，AI 容易误判深层情绪倾向；全新热点梗缺少成熟语义参考标准，需要人工辅助校准情绪标签，以保证时代情绪解读的准确性。</p>
+      </div>
+    </div>
+    <div class="notes">
+      技术上的挑战是语义在快速变化，分类规则需要持续更新；研究本身的挑战是迷因变得太快，传统方法跟不上；最难的还是情绪评判——很多梗是讽刺或者双关，AI 容易误判，需要人工校准。
+    </div>
+  </section>
+
+  <!-- ═══════════════ 11 · 时间线愿景 ═══════════════ -->
+  <section class="slide" data-title="时间线">
+    <p class="kicker">Vision · 愿景</p>
+    <h2 class="h2">从采集到报告：项目演进路线</h2>
+    <div class="tl">
+      <div class="row anim-stagger-list" data-anim-target>
+        <div class="item">
+          <div class="year">Phase 1</div>
+          <div class="dot"></div>
+          <h4>框架搭建</h4>
+          <p>Claude Code 流水线<br>四层分类打标脚本</p>
+        </div>
+        <div class="item">
+          <div class="year">Phase 2</div>
+          <div class="dot"></div>
+          <h4>样本采集</h4>
+          <p>分时段人工筛选<br>议题类 Meme 入库</p>
+        </div>
+        <div class="item">
+          <div class="year">Phase 3</div>
+          <div class="dot"></div>
+          <h4>数据库构建</h4>
+          <p>多层分类时序库<br>自动迭代归档</p>
+        </div>
+        <div class="item">
+          <div class="year">Phase 4</div>
+          <div class="dot"></div>
+          <h4>量化分析</h4>
+          <p>分时段样本统计<br>情绪极性映射</p>
+        </div>
+        <div class="item">
+          <div class="year">Phase 5</div>
+          <div class="dot"></div>
+          <h4>报告输出</h4>
+          <p>分层 Meme 数据库<br>阶段性情绪报告</p>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      项目的路线分五个阶段：从框架搭建、样本采集、数据库构建、量化分析到最终报告输出。每个阶段都有具体的产出物。
+    </div>
+  </section>
+
+  <!-- ═══════════════ 12 · THANKS ═══════════════ -->
+  <section class="slide tc center" data-title="Thanks">
+    <div>
+      <p class="kicker" style="margin-bottom:16px">本土迷因时序档案 · 社会情绪量化观察</p>
+      <h1 class="h1 anim-fade-up" data-anim="fade-up" style="font-size:120px;line-height:1;letter-spacing:.04em">
+        <span style="color:var(--accent)">Thanks</span>
+      </h1>
+      <div class="divider-accent" style="margin:28px auto"></div>
+      <p class="lede" style="margin:12px auto 0;max-width:540px;font-size:16px">
+        不生成 Meme · 只归档真实原生迷因<br>
+        动态迭代数据库 · 阶段情绪报告
+      </p>
+      <div class="row mt-l" style="justify-content:center;gap:40px;font-size:14px">
+        <span class="dim">基于 Claude Code</span>
+        <span class="dim">2026 · 时序情绪量化</span>
+      </div>
+      <div style="margin-top:48px;font-size:12px;color:var(--text-3);letter-spacing:.12em">
+        ◈ 非 AIGC 生成 · AI 辅助媒介史与社会心态研究 ◈
+      </div>
+    </div>
+    <div class="notes">
+      以上就是我的完整汇报。核心一句话：不生成迷因，只记录真实的时代情绪。谢谢大家。
+    </div>
+  </section>
+
+</div>
+
+<script src="../.claude/skills/html-ppt-skill-main/assets/runtime.js"></script>
+</body>
+</html>
